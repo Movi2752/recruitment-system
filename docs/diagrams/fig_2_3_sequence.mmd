@@ -1,0 +1,32 @@
+sequenceDiagram
+  autonumber
+  participant C as Клиент (React SPA)
+  participant G as API Gateway (Nginx)
+  participant V as Vacancy Service
+  participant VD as vacancy_db
+  participant R as Resume Service
+  participant RD as resume_db
+
+  rect rgb(240,240,240)
+  note over C,VD: Сценарий 1 — соискатель откликается на вакансию
+  C->>G: POST /api/vacancies/{id}/apply<br/>Authorization: Bearer JWT, {resume_id}
+  G->>V: проксирование по префиксу /api/vacancies/
+  V->>V: проверка подписи и срока JWT, роль = candidate
+  V->>VD: SELECT vacancy WHERE id = ? (status = active?)
+  VD-->>V: вакансия
+  V->>VD: INSERT applications (status = new)
+  VD-->>V: id отклика
+  V-->>G: 201 Created, JSON отклика
+  G-->>C: 201 Created
+  end
+
+  rect rgb(240,240,240)
+  note over C,RD: Сценарий 2 — рекрутер ищет кандидатов
+  C->>G: GET /api/resumes?skills=python&city=Москва&min_experience=2
+  G->>R: проксирование по префиксу /api/resumes/
+  R->>R: проверка JWT, роль ∈ {recruiter, admin}
+  R->>RD: SELECT resumes JOIN resume_skills JOIN skills WHERE ...
+  RD-->>R: список резюме
+  R-->>G: 200 OK, JSON[]
+  G-->>C: 200 OK
+  end

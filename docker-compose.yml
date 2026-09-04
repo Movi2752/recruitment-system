@@ -1,0 +1,71 @@
+x-service: &service
+  restart: unless-stopped
+  environment: &env
+    JWT_SECRET: change-me-in-production
+
+services:
+  nginx:
+    image: nginx:1.25-alpine
+    ports: ["80:80"]
+    volumes: ["./nginx/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    depends_on: [frontend, auth-service, resume-service, vacancy-service]
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+
+  auth-service:
+    <<: *service
+    build: ./services/auth
+    environment:
+      <<: *env
+      DATABASE_URL: postgresql://postgres:postgres@auth-db:5432/auth_db
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: change-me-in-production
+    depends_on:
+      auth-db: { condition: service_healthy }
+
+  resume-service:
+    <<: *service
+    build: ./services/resume
+    environment:
+      <<: *env
+      DATABASE_URL: postgresql://postgres:postgres@resume-db:5432/resume_db
+    depends_on:
+      resume-db: { condition: service_healthy }
+
+  vacancy-service:
+    <<: *service
+    build: ./services/vacancy
+    environment:
+      <<: *env
+      DATABASE_URL: postgresql://postgres:postgres@vacancy-db:5432/vacancy_db
+    depends_on:
+      vacancy-db: { condition: service_healthy }
+
+  auth-db:
+    image: postgres:15-alpine
+    environment: { POSTGRES_DB: auth_db, POSTGRES_PASSWORD: postgres }
+    volumes: ["auth-data:/var/lib/postgresql/data"]
+    ports: ["5433:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 3s, retries: 10 }
+
+  resume-db:
+    image: postgres:15-alpine
+    environment: { POSTGRES_DB: resume_db, POSTGRES_PASSWORD: postgres }
+    volumes: ["resume-data:/var/lib/postgresql/data"]
+    ports: ["5434:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 3s, retries: 10 }
+
+  vacancy-db:
+    image: postgres:15-alpine
+    environment: { POSTGRES_DB: vacancy_db, POSTGRES_PASSWORD: postgres }
+    volumes: ["vacancy-data:/var/lib/postgresql/data"]
+    ports: ["5435:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 3s, retries: 10 }
+
+volumes:
+  auth-data:
+  resume-data:
+  vacancy-data:

@@ -1,0 +1,5 @@
+# Альтернатива для медленной сети: статика собирается на хосте (cd frontend && npm install && npm run build),
+# затем этот файл переименовывается в Dockerfile. Папка dist не должна быть в .dockerignore.
+FROM nginx:1.25-alpine
+COPY dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf

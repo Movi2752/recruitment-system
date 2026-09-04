@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  participant C as Клиент (React SPA)
+  participant G as API Gateway (Nginx)
+  participant V as Vacancy Service
+  participant D as vacancy_db
+  C->>G: POST /api/vacancies/{id}/apply<br/>Bearer JWT, {resume_id}
+  G->>V: маршрутизация по префиксу /api/vacancies/
+  Note over V: проверка подписи и срока JWT, роль = candidate
+  V->>D: SELECT vacancies WHERE id = ?
+  D-->>V: вакансия (status = active)
+  V->>D: INSERT applications (status = new)
+  D-->>V: id отклика
+  V-->>G: 201 Created, JSON отклика
+  G-->>C: 201 Created, JSON отклика
