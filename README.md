@@ -17,7 +17,7 @@
 | Базы данных | PostgreSQL 15 — по одной на сервис (`auth_db`, `resume_db`, `vacancy_db`) |
 | Клиент | React 18, TypeScript, Vite, React Router, axios |
 | Инфраструктура | Docker, Docker Compose, Nginx, GitHub Actions |
-| Диаграммы | Mermaid (исходники в `docs/diagrams`), ER — DBeaver |
+| Диаграммы | PlantUML (исходники в `docs/diagrams`): UML, DFD, ER |
 
 ## Сервисы и маршрутизация
 
@@ -91,7 +91,7 @@ recruitment-system/
 │   └── vacancy/
 ├── frontend/                 # Vite + React + TypeScript
 ├── docs/
-│   ├── diagrams/             # исходники диаграмм (Mermaid, .mmd) и конфиги рендера
+│   ├── diagrams/             # исходники диаграмм (PlantUML, .puml) и общий стиль
 │   └── figures/              # готовые изображения диаграмм
 ├── scripts_e2e.sh            # сквозной сценарий проверки
 └── .github/workflows/ci.yml  # тесты трёх сервисов + сборка образов
@@ -99,6 +99,19 @@ recruitment-system/
 
 Внутри сервиса — паттерны MVC (models / routers / services), Repository, DTO
 (Pydantic-модели) и Dependency Injection (`Depends` FastAPI).
+
+## Диаграммы
+
+Исходники всех диаграмм — в `docs/diagrams/*.puml` (общий стиль — `_style.iuml`),
+готовые изображения — в `docs/figures`. Перерисовка (нужны Java и Graphviz):
+
+```bash
+cd docs/diagrams
+java -jar plantuml.jar -tpng -charset UTF-8 fig_*.puml
+```
+
+Рисунок 2.3 в отчёте составлен из двух диаграмм — `fig_2_3a_sequence_apply` и
+`fig_2_3b_sequence_search`.
 
 ## Масштабирование
 

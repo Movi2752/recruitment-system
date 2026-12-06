@@ -1,0 +1,20 @@
+@startuml sequence_apply
+!include _style.iuml
+autonumber
+hide footbox
+participant "Клиент\n(React SPA)" as C
+participant "API Gateway\n(Nginx)" as G
+participant "Vacancy Service" as V
+database "vacancy_db" as D
+C -> G : POST /api/vacancies/{id}/apply\nBearer JWT, {resume_id}
+G -> V : маршрутизация по префиксу /api/vacancies/
+activate V
+V -> V : проверка подписи и срока JWT,\nроль = candidate
+V -> D : SELECT vacancies WHERE id = ?
+D --> V : вакансия (status = active)
+V -> D : INSERT applications (status = new)
+D --> V : id отклика
+V --> G : 201 Created, JSON отклика
+deactivate V
+G --> C : 201 Created, JSON отклика
+@enduml

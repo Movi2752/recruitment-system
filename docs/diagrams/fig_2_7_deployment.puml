@@ -1,0 +1,40 @@
+@startuml deployment
+!include _style.iuml
+node "Пользователь" {
+  artifact "Браузер" as BR
+}
+cloud "GitHub" {
+  artifact "Репозиторий\nrecruitment-system" as REPO
+  node "GitHub Actions" as GA {
+    component "test (auth, resume, vacancy)\n→ build" as CI
+  }
+}
+node "Сервер (Docker Engine, Docker Compose)" as SRV {
+  frame "Внутренняя сеть Docker" {
+    node "nginx\nnginx:1.25-alpine\n:80" as NG
+    node "frontend\nnginx:alpine + сборка React" as FE
+    node "auth-service\npython:3.11-slim, uvicorn\n:8000" as AS
+    node "resume-service\npython:3.11-slim, uvicorn\n:8000" as RS
+    node "vacancy-service\npython:3.11-slim, uvicorn\n:8000" as VS
+    database "auth-db\npostgres:15-alpine" as ADB
+    database "resume-db\npostgres:15-alpine" as RDB
+    database "vacancy-db\npostgres:15-alpine" as VDB
+  }
+  storage "том auth-data" as V1
+  storage "том resume-data" as V2
+  storage "том vacancy-data" as V3
+}
+REPO --> CI : push / pull request
+BR --> NG : HTTP :80
+NG --> FE
+NG --> AS
+NG --> RS
+NG --> VS
+AS --> ADB
+RS --> RDB
+VS --> VDB
+ADB -- V1
+RDB -- V2
+VDB -- V3
+CI ..> SRV : docker compose build\n→ образы
+@enduml
