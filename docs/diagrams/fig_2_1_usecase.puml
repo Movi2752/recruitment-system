@@ -1,0 +1,33 @@
+@startuml use_case
+!include _style.iuml
+left to right direction
+actor "Соискатель" as C
+actor "Администратор" as A
+actor "Рекрутер" as R
+rectangle "Система управления резюме и вакансиями" {
+  usecase "Просматривать\nсвои отклики" as UC4
+  usecase "Искать вакансии" as UC2
+  usecase "Откликнуться\nна вакансию" as UC3
+  usecase "Управлять резюме" as UC1
+  usecase "Управлять\nпользователями" as UC8
+  usecase "Удалять некорректный\nконтент" as UC9
+  usecase "Зарегистрироваться\nи войти" as UC0
+  usecase "Искать кандидатов" as UC6
+  usecase "Обрабатывать отклики" as UC7
+  usecase "Управлять вакансиями" as UC5
+}
+C -- UC4
+C -- UC2
+C -- UC3
+C -- UC1
+C -- UC0
+A -- UC8
+A -- UC9
+A -- UC0
+R -- UC0
+R -- UC6
+R -- UC7
+R -- UC5
+UC3 ..> UC1 : <<include>>
+UC7 ..> UC5 : <<include>>
+@enduml

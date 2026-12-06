@@ -1,0 +1,83 @@
+@startuml er
+!include _style.iuml
+hide circle
+hide methods
+skinparam linetype ortho
+skinparam class {
+  AttributeFontName Liberation Serif
+  AttributeFontSize 13
+}
+package "auth_db" {
+  entity users {
+    * id : integer <<PK>>
+    --
+    * email : varchar <<unique>>
+    * password_hash : varchar
+    role : user_role
+    first_name : varchar
+    last_name : varchar
+    is_active : boolean
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+}
+package "resume_db" {
+  entity resumes {
+    * id : integer <<PK>>
+    --
+    * user_id : integer
+    * title : varchar
+    summary : varchar
+    experience_years : integer
+    salary_expectation : float
+    city : varchar
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+  entity resume_skills {
+    * resume_id : integer <<PK, FK>>
+    * skill_id : integer <<PK, FK>>
+  }
+  entity skills {
+    * id : integer <<PK>>
+    --
+    * name : varchar <<unique>>
+  }
+}
+package "vacancy_db" {
+  entity vacancies {
+    * id : integer <<PK>>
+    --
+    * recruiter_id : integer
+    * title : varchar
+    description : varchar
+    company : varchar
+    salary_min : float
+    salary_max : float
+    city : varchar
+    status : vacancy_status
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+  entity required_skills {
+    * id : integer <<PK>>
+    --
+    * vacancy_id : integer <<FK>>
+    * skill_name : varchar
+  }
+  entity applications {
+    * id : integer <<PK>>
+    --
+    * vacancy_id : integer <<FK>>
+    * candidate_id : integer
+    * resume_id : integer
+    status : application_status
+    created_at : timestamptz
+    updated_at : timestamptz
+  }
+}
+resumes ||--o{ resume_skills
+skills ||--o{ resume_skills
+vacancies ||--o{ required_skills
+vacancies ||--o{ applications
+@enduml

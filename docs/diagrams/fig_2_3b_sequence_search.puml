@@ -1,0 +1,18 @@
+@startuml sequence_search
+!include _style.iuml
+autonumber
+hide footbox
+participant "Клиент\n(React SPA)" as C
+participant "API Gateway\n(Nginx)" as G
+participant "Resume Service" as R
+database "resume_db" as D
+C -> G : GET /api/resumes?skills=python\n&city=Москва&min_experience=2, Bearer JWT
+G -> R : маршрутизация по префиксу /api/resumes/
+activate R
+R -> R : проверка JWT,\nроль — recruiter или admin
+R -> D : SELECT resumes JOIN resume_skills\nJOIN skills WHERE city = ? AND ...
+D --> R : список резюме
+R --> G : 200 OK, JSON[]
+deactivate R
+G --> C : 200 OK, JSON[]
+@enduml

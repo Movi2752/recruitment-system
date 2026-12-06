@@ -1,0 +1,30 @@
+@startuml components
+!include _style.iuml
+skinparam componentStyle uml2
+left to right direction
+node "Браузер" {
+  [Клиент\n(React SPA)] as SPA
+}
+package "Сеть Docker" {
+  [API Gateway\n(Nginx)] as GW
+  [frontend\n(статика React)] as FE
+  package "Микросервисы (FastAPI)" {
+    [Auth Service] as AUTH
+    [Resume Service] as RES
+    [Vacancy Service] as VAC
+  }
+  database "auth_db\nPostgreSQL" as ADB
+  database "resume_db\nPostgreSQL" as RDB
+  database "vacancy_db\nPostgreSQL" as VDB
+}
+() "HTTP :80" as HTTP
+SPA --> HTTP
+HTTP - GW
+GW --> AUTH : /api/auth/*
+GW --> RES : /api/resumes/*
+GW --> VAC : /api/vacancies/*,\n/api/applications/*
+GW --> FE : /
+AUTH --> ADB : SQL
+RES --> RDB : SQL
+VAC --> VDB : SQL
+@enduml

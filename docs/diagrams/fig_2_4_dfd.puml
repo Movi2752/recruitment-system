@@ -1,0 +1,35 @@
+@startuml dfd
+!include _style.iuml
+' Нотация DFD (Гейна — Сарсона): прямоугольник — внешняя сущность,
+' скруглённый блок — процесс, хранилище — открытый прямоугольник
+skinparam rectangle {
+  RoundCorner<<process>> 25
+}
+rectangle "Соискатель" as C
+rectangle "Рекрутер" as R
+rectangle "1.0\nУчёт пользователей\n(Auth Service)" <<process>> as P1
+rectangle "2.0\nВедение и поиск резюме\n(Resume Service)" <<process>> as P2
+rectangle "3.0\nВедение вакансий\nи откликов\n(Vacancy Service)" <<process>> as P3
+collections "D1 | auth_db: users" as D1
+collections "D2 | resume_db: resumes,\nskills, resume_skills" as D2
+collections "D3 | vacancy_db: vacancies,\nrequired_skills, applications" as D3
+hide stereotype
+
+C --> P1 : учётные данные
+P1 --> C : JWT (id, роль)
+R --> P1 : учётные данные
+P1 --> R : JWT (id, роль)
+P1 <--> D1 : пользователи,\nхеши паролей
+
+C --> P2 : данные резюме
+P2 --> C : резюме
+R --> P2 : критерии поиска
+P2 --> R : найденные резюме
+P2 <--> D2 : резюме, навыки
+
+C --> P3 : критерии поиска,\nотклик (resume_id)
+P3 --> C : вакансии,\nстатусы откликов
+R --> P3 : данные вакансии,\nстатус отклика
+P3 --> R : отклики на вакансию
+P3 <--> D3 : вакансии, навыки,\nотклики
+@enduml
